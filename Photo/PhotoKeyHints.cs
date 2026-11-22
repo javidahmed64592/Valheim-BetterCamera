@@ -118,7 +118,8 @@ internal static class PhotoKeyHints
 
         // Like vanilla's, they follow the game's key hints setting.
         // With the inventory open, vanilla's inventory hints apply instead.
-        if (!PhotoMode.Active || ZInput.IsGamepadActive() || !keyHints.m_keyHintsEnabled || InventoryGui.IsVisible())
+        // While building, the build hints (vanilla or BetterHammer's) show instead.
+        if (!PhotoMode.Active || PhotoBuilding.IsActive() || ZInput.IsGamepadActive() || !keyHints.m_keyHintsEnabled || InventoryGui.IsVisible())
         {
             SetContainerActive(false);
             return;

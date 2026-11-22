@@ -31,6 +31,7 @@ public class BetterCameraPlugin : BaseUnityPlugin
         FirstPersonSettings.BindConfig(Config);
         PhotoMode.BindConfig(Config);
         MeleeAim.BindConfig(Config);
+        PhotoBuilding.BindConfig(Config);
         Translations.Load();
 
         _harmony = new Harmony(PluginGUID);

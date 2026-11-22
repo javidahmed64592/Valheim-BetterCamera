@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BetterCamera.Photo;
 
 /// <summary>
-/// The parts of the HUD that are always hidden in photo mode: the hotbar, the minimap, the health, stamina, eitr
+/// The parts of the HUD that are always hidden in photo mode: the minimap, the health, stamina, eitr
 /// and adrenaline bars, and the ship and mount panels. They're shrunk to nothing rather than turned off, as the
 /// game turns several of them on and off itself every frame. Each is put back as it was on leaving photo mode.
 /// </summary>
@@ -61,13 +61,6 @@ internal static class PhotoHud
             Parts.Add(hud.m_adrenalineBarRoot);
             Parts.Add(hud.m_shipHudRoot != null ? hud.m_shipHudRoot.transform : null);
             Parts.Add(hud.m_mountPanel != null ? hud.m_mountPanel.transform : null);
-            if (hud.m_rootObject != null)
-            {
-                foreach (HotkeyBar bar in hud.m_rootObject.GetComponentsInChildren<HotkeyBar>(includeInactive: true))
-                {
-                    Parts.Add(bar.transform);
-                }
-            }
         }
 
         if (Minimap.instance != null && Minimap.instance.m_smallRoot != null)
