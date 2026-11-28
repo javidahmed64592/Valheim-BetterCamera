@@ -7,7 +7,7 @@
 Play Valheim in first person, take pictures in photo mode, and get more control over the camera while walking, sailing and riding.
 
 - **First person**: Zoom all the way in, or press `L`, to play through your character's eyes.
-- **Photo mode**: Press `J` for a free camera to take pictures, while your character stands still.
+- **Photo mode**: Press `J` for a free camera to take pictures, or take out a hammer or hoe to build from it, while your character stands still.
 - **Ship view**: While steering a ship, press `Shift+C` to switch the camera to follow the ship's centre.
 - **Field of view**: `Alt+Scroll` widens or narrows the view, with separate settings for first and third person.
 - **Switch shoulders**: Press `K` to move the third-person camera between your right and left shoulder. Your choice is remembered.
@@ -49,11 +49,12 @@ Press `J` to fly a free camera around your character (up to 100 m away) and line
 | `Space` / `Ctrl` | Move up / down.                                          |
 | `Shift`        | Move faster.                                               |
 | `Scroll`       | Zoom.                                                      |
-| `Alt+Scroll`   | Change the speed.                                          |
+| `Alt+Scroll`   | Change the speed, which is kept for next time.             |
 | `Q` / `E`      | Roll the camera.                                           |
 | `R`            | Reset the roll and zoom.                                   |
 | `Left-Click`   | Keep looking at what's under the crosshair.                |
 | `Middle-Click` | Move along with what's under the crosshair, such as a ship or a creature. |
+| `1`–`8`        | Use a hotbar item, such as taking out a hammer to build.   |
 | `Tab`          | Open the inventory to change your gear.                    |
 | `U`            | Hide or show the rest of the UI.                           |
 | `H`            | Hide or show your character, for shots of the scenery.     |
@@ -62,6 +63,18 @@ Press `J` to fly a free camera around your character (up to 100 m away) and line
 | `J`            | Leave photo mode.                                          |
 
 ![Photo Mode](https://github.com/javidahmed64592/Valheim-BetterCamera/raw/main/images/photo_mode.png)
+
+### Building in Photo Mode
+
+Take out a hammer, hoe, cultivator or [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/)'s brush in photo mode to use it from the camera, while your character stands still. It's the same as flying with the game's debug mode and building.
+
+- The mouse, scroll and run keys build as usual (place, remove, build menu, rotate, place without snapping), and the build key hints show.
+- You can still fly and use `Alt+Scroll` to change the speed. Roll, zoom, look at and follow are off while the tool is out.
+- `R` puts the tool away as usual, which takes you back to taking pictures.
+- While the build menu is open, its keys come first: photo mode's keys pause, so you can type in its search box.
+- Your reach is measured from the camera, 8 m by default (`Build Reach`, vanilla 5 m from your character).
+- Workbenches and other build stations need the camera in their range, not your character.
+- Works with BetterHammer, BetterHoe and PaintBrush, including their equip keys (`B`, `N` and `O`) and features.
 
 ## Ship View
 

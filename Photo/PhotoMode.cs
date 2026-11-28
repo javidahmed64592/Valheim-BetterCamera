@@ -20,9 +20,10 @@ namespace BetterCamera.Photo;
 /// <item>The camera is flown with this class's own controls instead of vanilla's, so they match the key hints:
 /// move, up and down, faster, zoom, speed, roll, look at a point, and follow something that moves.</item>
 /// <item>It stays within Max Distance of the character.</item>
-/// <item>The hotbar, map and health are always hidden (PhotoHud); the hide UI key hides the rest, through
-/// vanilla's own HUD hiding.</item>
-/// <item>The inventory still opens, so gear can be changed while posing.</item>
+/// <item>The map and health are always hidden (PhotoHud); the hide UI key hides the rest, through vanilla's own
+/// HUD hiding.</item>
+/// <item>The inventory still opens and the hotbar keys still work, so gear can be changed while posing.</item>
+/// <item>With a hammer or other build tool out, you can build from the camera (PhotoBuilding).</item>
 /// <item>Your character can be hidden for scenery shots (PhotoCharacter), and the camera brought back to it.</item>
 /// <item>Screenshots are left to the player (vanilla F11 or their own tool).</item>
 /// </list>
@@ -84,8 +85,9 @@ internal static class PhotoMode
     {
         get
         {
-            // Vanilla's freefly command can turn free fly off underneath photo mode.
-            if (_active && (GameCamera.instance == null || !GameCamera.instance.m_freeFly))
+            // Vanilla's freefly command can turn free fly off underneath photo mode. Building switches it off for
+            // a moment too, inside Player.TakeInput.
+            if (_active && !PhotoBuilding.FreeFlySuspended && (GameCamera.instance == null || !GameCamera.instance.m_freeFly))
             {
                 _active = false;
             }
@@ -122,8 +124,8 @@ internal static class PhotoMode
         RollRightKey = KeyBinding.Bind(config, "Keybinds", "Photo Mode Roll Right", KeyCode.E, KeyModifier.None, "In photo mode, tilts the camera to the right.");
         ResetKey = KeyBinding.Bind(config, "Keybinds", "Photo Mode Reset", KeyCode.R, KeyModifier.None, "In photo mode, levels the camera and resets the zoom.");
         HideUiKey = KeyBinding.Bind(config, "Keybinds", "Photo Mode Hide UI", KeyCode.U, KeyModifier.None,
-            "In photo mode, hides or shows what's left of the UI (key hints, status effects, crosshair and " +
-            "messages). The hotbar, map and health are always hidden in photo mode.");
+            "In photo mode, hides or shows what's left of the UI (hotbar, key hints, status effects, crosshair " +
+            "and messages). The map and health are always hidden in photo mode.");
         HideCharacterKey = KeyBinding.Bind(config, "Keybinds", "Photo Mode Hide Character", KeyCode.H, KeyModifier.None,
             "In photo mode, hides or shows your character, for shots of the scenery.");
         ReturnKey = KeyBinding.Bind(config, "Keybinds", "Photo Mode Return", KeyCode.C, KeyModifier.None,
@@ -134,8 +136,8 @@ internal static class PhotoMode
             new ConfigDescription("How far the photo mode camera can fly from your character, in metres.",
                 new AcceptableValueRange<float>(5f, 1000f)));
         _startSpeed = config.Bind(section, "Speed", 5f,
-            new ConfigDescription("How fast the camera flies when photo mode starts, in metres per second. Alt + " +
-                "scroll changes it while flying.",
+            new ConfigDescription("How fast the camera flies in photo mode, in metres per second. Alt + scroll " +
+                "changes it while flying, and the new speed is kept for next time.",
                 new AcceptableValueRange<float>(MinSpeed, MaxSpeed)));
         _fastMultiplier = config.Bind(section, "Fast Multiplier", 4f,
             new ConfigDescription("How much faster the camera flies while holding the run key.",
@@ -165,7 +167,9 @@ internal static class PhotoMode
             return;
         }
 
-        if (CameraController.Blocked())
+        // The build menu takes the keys while it's open, such as typing in its search box or BetterHammer's H to
+        // hide a piece.
+        if (CameraController.Blocked() || Hud.IsPieceSelectionVisible())
         {
             return;
         }
@@ -190,10 +194,40 @@ internal static class PhotoMode
             {
                 ReturnToCharacter(player);
             }
+            else
+            {
+                UpdateHotbar(player);
+            }
         }
         else if (ZInput.GetButtonDown(ButtonQueryName) && ToggleKey.Accepts())
         {
             Enter(player);
+        }
+    }
+
+    /// <summary>
+    /// The hotbar keys, which vanilla skips in free fly, so a hammer (or anything else) can be taken out in photo
+    /// mode. While building, vanilla reads them itself (PhotoBuilding lets its input through), so they're left
+    /// to it then, including in the frame the tool is swapped away.
+    /// </summary>
+    private static void UpdateHotbar(Player player)
+    {
+        if (PhotoBuilding.IsActive(player) || PhotoBuilding.InputFrame == Time.frameCount)
+        {
+            return;
+        }
+
+        for (int i = 1; i <= 8; i++)
+        {
+            string button = "Hotbar" + i.ToString(CultureInfo.InvariantCulture);
+            if (ZInput.GetButtonDown(button) || ZInput.GetButtonDown(button + "Alt"))
+            {
+                // So vanilla doesn't use it again this frame, once a build tool is out and it takes input.
+                ZInput.ResetButtonStatus(button);
+                ZInput.ResetButtonStatus(button + "Alt");
+                player.UseHotbarItem(i);
+                return;
+            }
         }
     }
 
@@ -306,10 +340,20 @@ internal static class PhotoMode
         Transform transform = camera.transform;
         Vector3 move = Vector3.zero;
         float fast = 1f;
-        if (!CameraController.Blocked())
+        bool building = PhotoBuilding.IsActive();
+        if (building)
         {
-            move = ReadInput(camera, dt, out bool running);
-            fast = running ? _fastMultiplier.Value : 1f;
+            // Building aims with the camera, so it stays level and under the mouse.
+            _lookAt = null;
+            _follow = null;
+            _roll = 0f;
+        }
+
+        // The build menu needs the mouse, as the inventory does.
+        if (!CameraController.Blocked() && !Hud.IsPieceSelectionVisible())
+        {
+            move = ReadInput(camera, dt, building, out bool running);
+            fast = running && !building ? _fastMultiplier.Value : 1f;
         }
 
         PhotoHud.Hide();
@@ -369,9 +413,11 @@ internal static class PhotoMode
     }
 
     /// <summary>
-    /// Turning, zoom, speed, roll and the click targets. Returns the movement keys as a direction.
+    /// Turning, zoom, speed, roll and the click targets. Returns the movement keys as a direction. While building,
+    /// the mouse buttons, plain scroll, roll, reset and run keys are left to the build controls (place, remove,
+    /// rotate, and run is vanilla's place-without-snapping key).
     /// </summary>
-    private static Vector3 ReadInput(GameCamera camera, float dt, out bool running)
+    private static Vector3 ReadInput(GameCamera camera, float dt, bool building, out bool running)
     {
         Vector2 mouse = ZInput.GetMouseDelta() * PlayerController.m_mouseSens;
         if (PlayerController.m_invertMouse)
@@ -386,46 +432,30 @@ internal static class PhotoMode
         }
 
         // Scroll zooms; with Alt it changes the speed.
+        _readingScroll = true;
         float scroll = ZInput.GetMouseScrollWheel();
+        _readingScroll = false;
         if (scroll != 0f)
         {
-            bool alt = ZInput.GetKey(KeyCode.LeftAlt) || ZInput.GetKey(KeyCode.RightAlt);
             float step = scroll > 0f ? 1f : -1f;
-            if (alt)
+            if (AltHeld())
             {
-                _speed = Mathf.Clamp(_speed * Mathf.Pow(SpeedStep, step), MinSpeed, MaxSpeed);
+                // Rounded, so the config file holds a tidy number. Saved so photo mode starts at it next time.
+                _speed = Mathf.Clamp(Mathf.Round(_speed * Mathf.Pow(SpeedStep, step) * 100f) / 100f, MinSpeed, MaxSpeed);
+                _startSpeed.Value = _speed;
                 ShowSpeed();
             }
-            else
+            else if (!building)
             {
                 _fov = Mathf.Clamp(_fov / Mathf.Pow(FovStep, step), camera.m_freeFlyMinFov, camera.m_freeFlyMaxFov);
             }
         }
 
-        if (RollLeftKey.IsHeld())
+        running = false;
+        if (!building)
         {
-            _roll += RollSpeed * dt;
-        }
-
-        if (RollRightKey.IsHeld())
-        {
-            _roll -= RollSpeed * dt;
-        }
-
-        if (ResetKey.IsDown())
-        {
-            _roll = 0f;
-            _fov = CameraController.GameplayFov;
-        }
-
-        if (ZInput.GetButtonDown("Attack"))
-        {
-            ToggleLookAt(camera.transform);
-        }
-
-        if (ZInput.GetButtonDown("SecondaryAttack"))
-        {
-            ToggleFollow(camera.transform);
+            ReadPhotoKeys(camera, dt);
+            running = ZInput.GetButton("Run");
         }
 
         Vector3 move = Vector3.zero;
@@ -459,8 +489,57 @@ internal static class PhotoMode
             move += Vector3.down;
         }
 
-        running = ZInput.GetButton("Run");
         return move;
+    }
+
+    /// <summary>
+    /// True while photo mode reads the scroll wheel, so the scroll patch lets it through.
+    /// </summary>
+    private static bool _readingScroll;
+
+    private static bool AltHeld()
+    {
+        return ZInput.GetKey(KeyCode.LeftAlt) || ZInput.GetKey(KeyCode.RightAlt);
+    }
+
+    /// <summary>
+    /// While building, Alt+scroll changes the flying speed, so the piece doesn't also rotate.
+    /// </summary>
+    internal static bool SpeedScrollActive()
+    {
+        return !_readingScroll && AltHeld() && PhotoBuilding.IsActive();
+    }
+
+    /// <summary>
+    /// Roll, reset and the click targets, which aren't used while building.
+    /// </summary>
+    private static void ReadPhotoKeys(GameCamera camera, float dt)
+    {
+        if (RollLeftKey.IsHeld())
+        {
+            _roll += RollSpeed * dt;
+        }
+
+        if (RollRightKey.IsHeld())
+        {
+            _roll -= RollSpeed * dt;
+        }
+
+        if (ResetKey.IsDown())
+        {
+            _roll = 0f;
+            _fov = CameraController.GameplayFov;
+        }
+
+        if (ZInput.GetButtonDown("Attack"))
+        {
+            ToggleLookAt(camera.transform);
+        }
+
+        if (ZInput.GetButtonDown("SecondaryAttack"))
+        {
+            ToggleFollow(camera.transform);
+        }
     }
 
     /// <summary>
