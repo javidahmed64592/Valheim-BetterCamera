@@ -388,7 +388,7 @@ internal static class PhotoMode
             position = start + (_velocity * dt);
         }
 
-        position = Collide(start, KeepNearPlayer(position));
+        position = Collide(camera, start, KeepNearPlayer(position));
         if (_follow != null)
         {
             _followOffset = position - _follow.position;
@@ -418,6 +418,13 @@ internal static class PhotoMode
 
         camera.m_camera.fieldOfView = _fov;
         camera.m_skyCamera.fieldOfView = _fov;
+
+        // Vanilla only draws from up close (0.1 m rather than 0.5 m) when something is near, which its free fly
+        // doesn't check. Photo mode always does, so it can go right up to walls without seeing into them.
+        if (camera.m_camera.nearClipPlane != camera.m_nearClipPlaneMin)
+        {
+            camera.m_camera.nearClipPlane = camera.m_nearClipPlaneMin;
+        }
     }
 
     /// <summary>
@@ -654,8 +661,20 @@ internal static class PhotoMode
 
     private const float ReturnHeight = 0.5f;
 
-    /// <summary>How close the camera gets to a wall or the ground, in metres.</summary>
-    private const float CollisionRadius = 0.25f;
+    /// <summary>Extra space kept between the image and a wall or the ground, in metres.</summary>
+    private const float CollisionMargin = 0.05f;
+
+    /// <summary>
+    /// How close the camera's centre can get to a wall or the ground: far enough that the corners of what it draws
+    /// (its near clip plane, at the current zoom) stay out of it, so you can't see inside.
+    /// </summary>
+    private static float CollisionRadius(UnityEngine.Camera camera)
+    {
+        float near = camera.nearClipPlane;
+        float halfHeight = near * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float halfWidth = halfHeight * camera.aspect;
+        return Mathf.Sqrt((near * near) + (halfHeight * halfHeight) + (halfWidth * halfWidth)) + CollisionMargin;
+    }
 
     /// <summary>What the camera can't fly through: terrain, rocks, trees, built pieces and ships.</summary>
     private static int SolidMask
@@ -675,12 +694,14 @@ internal static class PhotoMode
     /// Moves from start towards end, stopping at anything solid and sliding along it. Twice, so it can slide into a
     /// corner and stop there. Creatures, your character and plants don't block it.
     /// </summary>
-    private static Vector3 Collide(Vector3 start, Vector3 end)
+    private static Vector3 Collide(GameCamera camera, Vector3 start, Vector3 end)
     {
-        if (!_collisions.Value)
+        if (!_collisions.Value || camera.m_camera == null)
         {
             return end;
         }
+
+        float radius = CollisionRadius(camera.m_camera);
 
         Vector3 position = start;
         Vector3 remaining = end - start;
@@ -688,7 +709,7 @@ internal static class PhotoMode
         {
             float distance = remaining.magnitude;
             Vector3 direction = remaining / distance;
-            if (!Physics.SphereCast(position, CollisionRadius, direction, out RaycastHit hit, distance, SolidMask,
+            if (!Physics.SphereCast(position, radius, direction, out RaycastHit hit, distance, SolidMask,
                 QueryTriggerInteraction.Ignore))
             {
                 return position + remaining;
