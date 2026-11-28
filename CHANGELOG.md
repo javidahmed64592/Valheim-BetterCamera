@@ -1,12 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
-- **Build in photo mode:** take out a hammer, hoe, cultivator or PaintBrush's brush and fly the camera to build, shape the ground, plant or paint from any angle while your character stands still. Your reach is measured from the camera, 16 m by default (`Build Reach`), and workbenches need the camera in their range. Server admins can turn it off with the synced `Allow Building` setting, and build tools then can't be taken out in photo mode. The mouse, scroll and run keys go to the tool while it's out, and `Alt+Scroll` still changes the flying speed. It can turn off on its own after a game update ("Building in photo mode").
+- **Build in photo mode:** take out a hammer, hoe, cultivator or PaintBrush's brush to build, shape the ground, plant or paint from the free camera while your character stands still. Reach is measured from the camera (`Build Reach`, 16 m), and workbenches and nearby chests (with BetterHammer) need the camera in range. The mouse, scroll and run keys go to the tool, and `Alt+Scroll` still sets the flying speed. Server admins can turn it off with the synced `Allow Building` setting, which also keeps build tools out of hand in photo mode.
+- **Solid camera:** the photo mode camera stops at walls, the ground and other solid things and slides along them, without seeing inside (`Collisions`, on by default).
 - `Space` and `Ctrl` move the photo mode camera straight up and down, whichever way it faces.
-- The photo mode camera stops at walls, the ground and other solid things, and slides along them, instead of flying through them (`Collisions`, on by default).
-- The hotbar stays visible in photo mode, and its number keys work, so you can take out a hammer or anything else.
-- The flying speed you set with `Alt+Scroll` is kept: photo mode starts at it next time, also after restarting the game (the `Speed` setting).
+- The hotbar stays visible in photo mode, and its number keys work.
+- The flying speed you set with `Alt+Scroll` is kept for next time, also after restarting the game.
+- New parts that can turn off on their own after a game update: "Building in photo mode" and "No build tools when building is off".
 
 ## 0.6.0
 
