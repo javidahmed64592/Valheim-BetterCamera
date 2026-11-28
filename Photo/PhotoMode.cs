@@ -136,8 +136,8 @@ internal static class PhotoMode
             new ConfigDescription("How far the photo mode camera can fly from your character, in metres.",
                 new AcceptableValueRange<float>(5f, 1000f)));
         _startSpeed = config.Bind(section, "Speed", 5f,
-            new ConfigDescription("How fast the camera flies when photo mode starts, in metres per second. Alt + " +
-                "scroll changes it while flying.",
+            new ConfigDescription("How fast the camera flies in photo mode, in metres per second. Alt + scroll " +
+                "changes it while flying, and the new speed is kept for next time.",
                 new AcceptableValueRange<float>(MinSpeed, MaxSpeed)));
         _fastMultiplier = config.Bind(section, "Fast Multiplier", 4f,
             new ConfigDescription("How much faster the camera flies while holding the run key.",
@@ -440,7 +440,9 @@ internal static class PhotoMode
             float step = scroll > 0f ? 1f : -1f;
             if (AltHeld())
             {
-                _speed = Mathf.Clamp(_speed * Mathf.Pow(SpeedStep, step), MinSpeed, MaxSpeed);
+                // Rounded, so the config file holds a tidy number. Saved so photo mode starts at it next time.
+                _speed = Mathf.Clamp(Mathf.Round(_speed * Mathf.Pow(SpeedStep, step) * 100f) / 100f, MinSpeed, MaxSpeed);
+                _startSpeed.Value = _speed;
                 ShowSpeed();
             }
             else if (!building)

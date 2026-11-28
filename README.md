@@ -49,7 +49,7 @@ Press `J` to fly a free camera around your character (up to 100 m away) and line
 | `Space` / `Ctrl` | Move up / down.                                          |
 | `Shift`        | Move faster.                                               |
 | `Scroll`       | Zoom.                                                      |
-| `Alt+Scroll`   | Change the speed.                                          |
+| `Alt+Scroll`   | Change the speed, which is kept for next time.             |
 | `Q` / `E`      | Roll the camera.                                           |
 | `R`            | Reset the roll and zoom.                                   |
 | `Left-Click`   | Keep looking at what's under the crosshair.                |
