@@ -9,8 +9,9 @@ namespace BetterCamera.Camera;
 /// <summary>
 /// The game shows what you say above your head. In first person your head is at the camera, so the game pins the
 /// text to whichever screen edge your head is on, and it jumps between the left and right as you turn. In first
-/// person your own text is shown at the top centre of the screen instead, below the raid name and boss health bars
-/// when they're up, and a little bigger and in bold so it's easy to read. Other players' text is unchanged.
+/// person your own text is shown at the top centre of the screen instead, a little bigger and in bold so it's easy to
+/// read. It always sits just below where the raid name and a boss's health bar go, so it doesn't move when they come
+/// and go. Other players' text is unchanged.
 /// </summary>
 internal static class FirstPersonChat
 {
@@ -83,8 +84,8 @@ internal static class FirstPersonChat
     }
 
     /// <summary>
-    /// Puts the text's top edge just below the top of the screen, or below the lowest of the raid name, a boss's
-    /// health bar and the "new biome" message when one of them is showing at the top.
+    /// Puts the text's top edge just below the lower of the raid name's and a boss health bar's places, whether or not
+    /// they're showing.
     /// </summary>
     private static void PlaceAtTop(RectTransform rect)
     {
@@ -97,23 +98,12 @@ internal static class FirstPersonChat
         RectTransform screen = (RectTransform)canvas.rootCanvas.transform;
         screen.GetWorldCorners(Corners); // 0 = bottom left, 1 = top left, 2 = top right
         float centreX = (Corners[1].x + Corners[2].x) / 2f;
-        float screenTop = Corners[1].y;
-        float middle = (Corners[0].y + Corners[1].y) / 2f;
         float scale = screen.lossyScale.y;
 
-        float top = screenTop - (Margin * scale);
-        top = Mathf.Min(top, BelowIfAtTop(Hud.instance != null ? Hud.instance.m_eventBar : null, middle, scale));
-        top = Mathf.Min(top, BelowIfAtTop(MessageHud.instance != null ? MessageHud.instance.m_biomeMsgInstance : null, middle, scale));
-        if (EnemyHud.instance != null)
-        {
-            foreach (EnemyHud.HudData hud in EnemyHud.instance.m_huds.Values)
-            {
-                if (hud?.m_character != null && hud.m_character.IsBoss())
-                {
-                    top = Mathf.Min(top, BelowIfAtTop(hud.m_gui, middle, scale));
-                }
-            }
-        }
+        float top = Corners[1].y;
+        top = Mathf.Min(top, Bottom(Hud.instance != null ? Hud.instance.m_eventBar : null));
+        top = Mathf.Min(top, Bottom(EnemyHud.instance != null ? EnemyHud.instance.m_baseHudBoss : null));
+        top -= Margin * scale;
 
         float height = rect.rect.height * rect.lossyScale.y;
         float y = top - ((1f - rect.pivot.y) * height);
@@ -122,18 +112,15 @@ internal static class FirstPersonChat
         rect.position = new Vector3(x, y, rect.position.z);
     }
 
-    /// <summary>
-    /// Just below the element, if it's showing in the top half of the screen; otherwise no limit.
-    /// </summary>
-    private static float BelowIfAtTop(GameObject element, float middle, float scale)
+    /// <summary>The bottom of where the element goes on screen, also while it's hidden; no limit without it.</summary>
+    private static float Bottom(GameObject element)
     {
-        if (element == null || !element.activeInHierarchy || element.transform is not RectTransform rect)
+        if (element == null || element.transform is not RectTransform rect)
         {
             return float.MaxValue;
         }
 
         rect.GetWorldCorners(Corners);
-        float bottom = Corners[0].y;
-        return bottom > middle ? bottom - (Margin * scale) : float.MaxValue;
+        return Corners[0].y;
     }
 }
