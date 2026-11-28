@@ -6,7 +6,7 @@ using HarmonyLib;
 namespace BetterCamera.Patches;
 
 /// <summary>
-/// Lets building input through in photo mode while holding a hammer, which vanilla's free fly stops.
+/// Lets building input through in photo mode while holding a build tool, which vanilla's free fly stops.
 /// </summary>
 [HarmonyPatch(typeof(Player), "TakeInput")]
 [Feature(PhotoBuilding.Feature)]

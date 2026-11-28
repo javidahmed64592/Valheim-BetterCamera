@@ -7,7 +7,7 @@
 Play Valheim in first person, take pictures in photo mode, and get more control over the camera while walking, sailing and riding.
 
 - **First person**: Zoom all the way in, or press `L`, to play through your character's eyes.
-- **Photo mode**: Press `J` for a free camera to take pictures, or take out a hammer to build from it, while your character stands still.
+- **Photo mode**: Press `J` for a free camera to take pictures, or take out a hammer or hoe to build from it, while your character stands still.
 - **Ship view**: While steering a ship, press `Shift+C` to switch the camera to follow the ship's centre.
 - **Field of view**: `Alt+Scroll` widens or narrows the view, with separate settings for first and third person.
 - **Switch shoulders**: Press `K` to move the third-person camera between your right and left shoulder. Your choice is remembered.
@@ -66,15 +66,15 @@ Press `J` to fly a free camera around your character (up to 100 m away) and line
 
 ### Building in Photo Mode
 
-Take out a hammer in photo mode to build from the camera, while your character stands still.
+Take out a hammer, hoe, cultivator or [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/)'s brush in photo mode to use it from the camera, while your character stands still. It's the same as flying with the game's debug mode and building.
 
 - The mouse, scroll and run keys build as usual (place, remove, build menu, rotate, place without snapping), and the build key hints show.
-- You can still fly and use `Alt+Scroll` to change the speed. Roll, zoom, look at and follow are off while the hammer is out.
-- `R` puts the hammer away as usual, which takes you back to taking pictures.
+- You can still fly and use `Alt+Scroll` to change the speed. Roll, zoom, look at and follow are off while the tool is out.
+- `R` puts the tool away as usual, which takes you back to taking pictures.
 - While the build menu is open, its keys come first: photo mode's keys pause, so you can type in its search box.
 - Your reach is measured from the camera, 8 m by default (`Build Reach`, vanilla 5 m from your character).
 - Workbenches and other build stations need the camera in their range, not your character.
-- Works with BetterHammer's hammer and its features.
+- Works with BetterHammer, BetterHoe and PaintBrush, including their equip keys (`B`, `N` and `O`) and features.
 
 ## Ship View
 

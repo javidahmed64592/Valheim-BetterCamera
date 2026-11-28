@@ -1,5 +1,3 @@
-using System;
-
 using BepInEx.Configuration;
 
 using BetterCamera.Core;
@@ -9,10 +7,11 @@ using UnityEngine;
 namespace BetterCamera.Photo;
 
 /// <summary>
-/// Building from the photo mode camera while holding a hammer.
+/// Building from the photo mode camera with a build tool out: a hammer, hoe, cultivator or another mod's tool, such
+/// as PaintBrush's brush. It's the same as flying with the game's debug mode and using them.
 /// <list type="bullet">
 /// <item>Vanilla stops the character taking input in free fly, which also stops building, so building input is
-/// let through while a hammer is out (Player.TakeInput). The character itself still stands still, as its
+/// let through while a build tool is out (Player.TakeInput). The character itself still stands still, as its
 /// movement and attacks come from PlayerController, which stays off.</item>
 /// <item>Reach is measured from the camera instead of the character's eyes, and is Build Reach long.</item>
 /// <item>Workbenches and other build stations count as in range when the camera is in their range, not the
@@ -20,13 +19,10 @@ namespace BetterCamera.Photo;
 /// <item>Photo mode's own mouse, scroll, roll, reset and faster keys step aside for the build controls; flying,
 /// Alt+scroll speed and the other photo mode keys still work.</item>
 /// </list>
-/// Only hammers count, as the hoe and cultivator have their own uses for these keys. Any build tool whose item,
-/// prefab or piece table name mentions "hammer" is one, which covers vanilla, BetterHammer's virtual hammer and
-/// modded hammers.
 /// </summary>
 internal static class PhotoBuilding
 {
-    /// <summary>Without it, photo mode ignores the hammer: the camera can't build, as in vanilla free fly.</summary>
+    /// <summary>Without it, photo mode ignores build tools: the camera can't build, as in vanilla free fly.</summary>
     public const string Feature = "Building in photo mode";
 
     private static ConfigEntry<float> _reach;
@@ -40,8 +36,8 @@ internal static class PhotoBuilding
     public static void BindConfig(ConfigFile config)
     {
         _reach = config.Bind("Photo Mode", "Build Reach", 8f,
-            new ConfigDescription("While holding a hammer in photo mode, how far from the camera you can build, " +
-                "in metres (vanilla reach from your character is 5).",
+            new ConfigDescription("While using a hammer or other build tool in photo mode, how far from the camera you can " +
+                "build, in metres (vanilla reach from your character is 5).",
                 new AcceptableValueRange<float>(2f, 30f)));
     }
 
@@ -54,26 +50,12 @@ internal static class PhotoBuilding
             && player == Player.m_localPlayer
             && PhotoMode.Active
             && SafePatcher.IsOn(Feature)
-            && player.InPlaceMode()
-            && IsHammer(player.GetRightItem());
+            && player.InPlaceMode();
     }
 
     public static bool IsActive()
     {
         return IsActive(Player.m_localPlayer);
-    }
-
-    private static bool IsHammer(ItemDrop.ItemData item)
-    {
-        PieceTable table = item?.m_shared?.m_buildPieces;
-        return table != null && (ContainsHammer(item.m_shared.m_name)
-            || ContainsHammer(item.m_dropPrefab != null ? item.m_dropPrefab.name : null)
-            || ContainsHammer(table.name));
-    }
-
-    private static bool ContainsHammer(string name)
-    {
-        return name != null && name.IndexOf("hammer", StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     /// <summary>

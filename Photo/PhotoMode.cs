@@ -23,7 +23,7 @@ namespace BetterCamera.Photo;
 /// <item>The map and health are always hidden (PhotoHud); the hide UI key hides the rest, through vanilla's own
 /// HUD hiding.</item>
 /// <item>The inventory still opens and the hotbar keys still work, so gear can be changed while posing.</item>
-/// <item>With a hammer out, you can build from the camera (PhotoBuilding).</item>
+/// <item>With a hammer or other build tool out, you can build from the camera (PhotoBuilding).</item>
 /// <item>Your character can be hidden for scenery shots (PhotoCharacter), and the camera brought back to it.</item>
 /// <item>Screenshots are left to the player (vanilla F11 or their own tool).</item>
 /// </list>
@@ -208,7 +208,7 @@ internal static class PhotoMode
     /// <summary>
     /// The hotbar keys, which vanilla skips in free fly, so a hammer (or anything else) can be taken out in photo
     /// mode. While building, vanilla reads them itself (PhotoBuilding lets its input through), so they're left
-    /// to it then, including in the frame the hammer is swapped away.
+    /// to it then, including in the frame the tool is swapped away.
     /// </summary>
     private static void UpdateHotbar(Player player)
     {
@@ -222,7 +222,7 @@ internal static class PhotoMode
             string button = "Hotbar" + i.ToString(CultureInfo.InvariantCulture);
             if (ZInput.GetButtonDown(button) || ZInput.GetButtonDown(button + "Alt"))
             {
-                // So vanilla doesn't use it again this frame, once the hammer is out and it takes input.
+                // So vanilla doesn't use it again this frame, once a build tool is out and it takes input.
                 ZInput.ResetButtonStatus(button);
                 ZInput.ResetButtonStatus(button + "Alt");
                 player.UseHotbarItem(i);
