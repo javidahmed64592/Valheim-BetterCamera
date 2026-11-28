@@ -45,6 +45,7 @@ internal static class PhotoMode
     private const float RollSpeed = 45f;
     private const float MaxPitch = 89f;
     private static ConfigEntry<float> _maxDistance;
+    private static ConfigEntry<bool> _collisions;
     private static ConfigEntry<float> _startSpeed;
     private static ConfigEntry<float> _fastMultiplier;
     private static ConfigEntry<float> _smoothing;
@@ -135,6 +136,9 @@ internal static class PhotoMode
         _maxDistance = config.Bind(section, "Max Distance", 100f,
             new ConfigDescription("How far the photo mode camera can fly from your character, in metres.",
                 new AcceptableValueRange<float>(5f, 1000f)));
+        _collisions = config.Bind(section, "Collisions", true,
+            "The camera stops at walls, the ground and other solid things, and slides along them, instead of flying " +
+            "through them.");
         _startSpeed = config.Bind(section, "Speed", 5f,
             new ConfigDescription("How fast the camera flies in photo mode, in metres per second. Alt + scroll " +
                 "changes it while flying, and the new speed is kept for next time.",
@@ -165,6 +169,11 @@ internal static class PhotoMode
         {
             Exit(player, "$bettercamera_photo_damage");
             return;
+        }
+
+        if (Active)
+        {
+            PhotoBuilding.PutAwayBlockedTool(player);
         }
 
         // The build menu takes the keys while it's open, such as typing in its search box or BetterHammer's H to
@@ -359,28 +368,32 @@ internal static class PhotoMode
         PhotoHud.Hide();
         PhotoCharacter.Apply(Player.m_localPlayer);
 
-        // Moving goes where the camera faces (also while it looks at something), without the roll.
+        // Forward, back and sideways go where the camera faces (also while it looks at something), without the
+        // roll; up and down always go straight up and down.
         Quaternion look = Quaternion.Euler(0f, _yaw, 0f) * Quaternion.Euler(_pitch, 0f, 0f);
         Quaternion facing = transform.rotation * Quaternion.Euler(0f, 0f, -_roll);
-        Vector3 target = facing * Vector3.ClampMagnitude(move, 1f) * (_speed * fast);
+        move = Vector3.ClampMagnitude(move, 1f);
+        Vector3 target = ((facing * new Vector3(move.x, 0f, move.z)) + (Vector3.up * move.y)) * (_speed * fast);
         _velocity = _smoothing.Value <= 0f
             ? target
             : Vector3.SmoothDamp(_velocity, target, ref _acceleration, _smoothing.Value, Mathf.Infinity, dt);
 
-        Vector3 position = transform.position;
+        // Where the camera starts from this frame: with what it follows, it has moved along with it.
+        Vector3 start = transform.position;
+        Vector3 position;
         if (_follow != null)
         {
-            _followOffset += _velocity * dt;
-            position = _follow.position + _followOffset;
+            start = _follow.position + _followOffset;
+            position = start + (_velocity * dt);
         }
         else
         {
             // What was followed may have been destroyed, which Unity counts as null: let it go.
             _follow = null;
-            position += _velocity * dt;
+            position = start + (_velocity * dt);
         }
 
-        position = KeepNearPlayer(position);
+        position = Collide(camera, start, KeepNearPlayer(position));
         if (_follow != null)
         {
             _followOffset = position - _follow.position;
@@ -410,6 +423,13 @@ internal static class PhotoMode
 
         camera.m_camera.fieldOfView = _fov;
         camera.m_skyCamera.fieldOfView = _fov;
+
+        // Vanilla only draws from up close (0.1 m rather than 0.5 m) when something is near, which its free fly
+        // doesn't check. Photo mode always does, so it can go right up to walls without seeing into them.
+        if (camera.m_camera.nearClipPlane != camera.m_nearClipPlaneMin)
+        {
+            camera.m_camera.nearClipPlane = camera.m_nearClipPlaneMin;
+        }
     }
 
     /// <summary>
@@ -645,6 +665,69 @@ internal static class PhotoMode
     private const float ReturnDistance = 3f;
 
     private const float ReturnHeight = 0.5f;
+
+    /// <summary>Extra space kept between the image and a wall or the ground, in metres.</summary>
+    private const float CollisionMargin = 0.05f;
+
+    /// <summary>
+    /// How close the camera's centre can get to a wall or the ground: far enough that the corners of what it draws
+    /// (its near clip plane, at the current zoom) stay out of it, so you can't see inside.
+    /// </summary>
+    private static float CollisionRadius(UnityEngine.Camera camera)
+    {
+        float near = camera.nearClipPlane;
+        float halfHeight = near * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float halfWidth = halfHeight * camera.aspect;
+        return Mathf.Sqrt((near * near) + (halfHeight * halfHeight) + (halfWidth * halfWidth)) + CollisionMargin;
+    }
+
+    /// <summary>What the camera can't fly through: terrain, rocks, trees, built pieces and ships.</summary>
+    private static int SolidMask
+    {
+        get
+        {
+            if (field == 0)
+            {
+                field = LayerMask.GetMask("Default", "static_solid", "terrain", "piece", "vehicle");
+            }
+
+            return field;
+        }
+    }
+
+    /// <summary>
+    /// Moves from start towards end, stopping at anything solid and sliding along it. Twice, so it can slide into a
+    /// corner and stop there. Creatures, your character and plants don't block it.
+    /// </summary>
+    private static Vector3 Collide(GameCamera camera, Vector3 start, Vector3 end)
+    {
+        if (!_collisions.Value || camera.m_camera == null)
+        {
+            return end;
+        }
+
+        float radius = CollisionRadius(camera.m_camera);
+
+        Vector3 position = start;
+        Vector3 remaining = end - start;
+        for (int i = 0; i < 3 && remaining.sqrMagnitude > 1e-8f; i++)
+        {
+            float distance = remaining.magnitude;
+            Vector3 direction = remaining / distance;
+            if (!Physics.SphereCast(position, radius, direction, out RaycastHit hit, distance, SolidMask,
+                QueryTriggerInteraction.Ignore))
+            {
+                return position + remaining;
+            }
+
+            // Stop just short of what was hit, then slide the rest of the way along its surface.
+            float travel = Mathf.Max(0f, hit.distance - 0.01f);
+            position += direction * travel;
+            remaining = Vector3.ProjectOnPlane(direction * (distance - travel), hit.normal);
+        }
+
+        return position;
+    }
 
     private static Vector3 KeepNearPlayer(Vector3 position)
     {

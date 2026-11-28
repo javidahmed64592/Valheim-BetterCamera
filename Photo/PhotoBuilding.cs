@@ -25,6 +25,13 @@ internal static class PhotoBuilding
     /// <summary>Without it, photo mode ignores build tools: the camera can't build, as in vanilla free fly.</summary>
     public const string Feature = "Building in photo mode";
 
+    /// <summary>
+    /// Without it, build tools can still be taken out in photo mode when building is turned off; the game itself
+    /// won't build with them, but other mods' own keys and clicks for them still work.
+    /// </summary>
+    public const string BlockFeature = "No build tools when building is off";
+
+    private static ConfigEntry<bool> _allowed;
     private static ConfigEntry<float> _reach;
 
     /// <summary>
@@ -35,10 +42,15 @@ internal static class PhotoBuilding
 
     public static void BindConfig(ConfigFile config)
     {
-        _reach = config.Bind("Photo Mode", "Build Reach", 8f,
+        // Synced, so a server's admins decide whether players can build from the camera, and how far.
+        _allowed = config.Bind("Photo Mode", "Allow Building", true,
+            new ConfigDescription("Lets players use a hammer or other build tool from the photo mode camera. Server " +
+                "admins can turn it off for everyone. (Synced with server)",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
+        _reach = config.Bind("Photo Mode", "Build Reach", 16f,
             new ConfigDescription("While using a hammer or other build tool in photo mode, how far from the camera you can " +
-                "build, in metres (vanilla reach from your character is 5).",
-                new AcceptableValueRange<float>(2f, 30f)));
+                "build, in metres (vanilla reach from your character is 5). (Synced with server)",
+                new AcceptableValueRange<float>(2f, 30f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
     }
 
     /// <summary>
@@ -50,12 +62,61 @@ internal static class PhotoBuilding
             && player == Player.m_localPlayer
             && PhotoMode.Active
             && SafePatcher.IsOn(Feature)
+            && _allowed.Value
             && player.InPlaceMode();
     }
 
     public static bool IsActive()
     {
         return IsActive(Player.m_localPlayer);
+    }
+
+    /// <summary>
+    /// True when the player is in photo mode but building there is turned off (such as by the server), so build tools
+    /// can't be taken out at all. Otherwise mods that read their own keys and clicks (such as BetterHoe's marking)
+    /// would still work with the tool in hand.
+    /// </summary>
+    private static bool ToolsBlocked(Humanoid character)
+    {
+        return character != null
+            && character == Player.m_localPlayer
+            && PhotoMode.Active
+            && !_allowed.Value
+            && SafePatcher.IsOn(BlockFeature);
+    }
+
+    private static bool IsBuildTool(ItemDrop.ItemData item)
+    {
+        return item?.m_shared?.m_buildPieces != null;
+    }
+
+    /// <summary>
+    /// In place of equipping an item: a build tool isn't taken out while building is turned off. Covers the hotbar,
+    /// the inventory and other mods' keys (BetterHammer's B and the like), which all equip through the game.
+    /// </summary>
+    public static bool BlocksEquip(Humanoid character, ItemDrop.ItemData item)
+    {
+        if (!ToolsBlocked(character) || !IsBuildTool(item))
+        {
+            return false;
+        }
+
+        character.Message(MessageHud.MessageType.Center, "$bettercamera_photo_build_off");
+        return true;
+    }
+
+    /// <summary>
+    /// Each frame in photo mode: puts away a build tool already in hand while building is turned off, such as one
+    /// taken out before entering photo mode, or when the server's setting arrives.
+    /// </summary>
+    public static void PutAwayBlockedTool(Player player)
+    {
+        ItemDrop.ItemData item = player.GetRightItem();
+        if (ToolsBlocked(player) && IsBuildTool(item))
+        {
+            player.UnequipItem(item);
+            player.Message(MessageHud.MessageType.Center, "$bettercamera_photo_build_off");
+        }
     }
 
     /// <summary>
