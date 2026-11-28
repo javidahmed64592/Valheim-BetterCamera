@@ -25,6 +25,7 @@ internal static class PhotoBuilding
     /// <summary>Without it, photo mode ignores build tools: the camera can't build, as in vanilla free fly.</summary>
     public const string Feature = "Building in photo mode";
 
+    private static ConfigEntry<bool> _allowed;
     private static ConfigEntry<float> _reach;
 
     /// <summary>
@@ -35,10 +36,15 @@ internal static class PhotoBuilding
 
     public static void BindConfig(ConfigFile config)
     {
+        // Synced, so a server's admins decide whether players can build from the camera, and how far.
+        _allowed = config.Bind("Photo Mode", "Allow Building", true,
+            new ConfigDescription("Lets players use a hammer or other build tool from the photo mode camera. Server " +
+                "admins can turn it off for everyone. (Synced with server)",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
         _reach = config.Bind("Photo Mode", "Build Reach", 16f,
             new ConfigDescription("While using a hammer or other build tool in photo mode, how far from the camera you can " +
-                "build, in metres (vanilla reach from your character is 5).",
-                new AcceptableValueRange<float>(2f, 30f)));
+                "build, in metres (vanilla reach from your character is 5). (Synced with server)",
+                new AcceptableValueRange<float>(2f, 30f), new ConfigurationManagerAttributes { IsAdminOnly = true }));
     }
 
     /// <summary>
@@ -50,6 +56,7 @@ internal static class PhotoBuilding
             && player == Player.m_localPlayer
             && PhotoMode.Active
             && SafePatcher.IsOn(Feature)
+            && _allowed.Value
             && player.InPlaceMode();
     }
 
