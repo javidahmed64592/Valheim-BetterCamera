@@ -25,5 +25,6 @@
   "bettercamera_fov": "Field of view: $1°",
   "bettercamera_photo_hint_hide_character": "Hide character",
   "bettercamera_photo_hint_show_character": "Show character",
-  "bettercamera_photo_hint_return": "Back to character"
+  "bettercamera_photo_hint_return": "Back to character",
+  "bettercamera_photo_build_off": "Building is turned off in photo mode"
 }

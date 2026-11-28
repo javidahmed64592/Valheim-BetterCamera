@@ -74,7 +74,7 @@ Take out a hammer, hoe, cultivator or [PaintBrush](https://thunderstore.io/c/val
 - While the build menu is open, its keys come first: photo mode's keys pause, so you can type in its search box.
 - Your reach is measured from the camera, 16 m by default (`Build Reach`, vanilla 5 m from your character).
 - Workbenches and other build stations need the camera in their range, not your character.
-- Server admins can turn it off for everyone with `Allow Building`, or change `Build Reach`. Both are synced, so they apply when the server has the mod installed.
+- Server admins can turn it off for everyone with `Allow Building`, which also stops build tools being taken out in photo mode, or change `Build Reach`. Both are synced, so they apply when the server has the mod installed.
 - Works with BetterHammer, BetterHoe and PaintBrush, including their equip keys (`B`, `N` and `O`) and features.
 
 ## Ship View

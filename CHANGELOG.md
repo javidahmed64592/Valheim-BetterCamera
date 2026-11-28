@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Build in photo mode:** take out a hammer, hoe, cultivator or PaintBrush's brush and fly the camera to build, shape the ground, plant or paint from any angle while your character stands still. Your reach is measured from the camera, 16 m by default (`Build Reach`), and workbenches need the camera in their range. Server admins can turn it off with the synced `Allow Building` setting. The mouse, scroll and run keys go to the tool while it's out, and `Alt+Scroll` still changes the flying speed. It can turn off on its own after a game update ("Building in photo mode").
+- **Build in photo mode:** take out a hammer, hoe, cultivator or PaintBrush's brush and fly the camera to build, shape the ground, plant or paint from any angle while your character stands still. Your reach is measured from the camera, 16 m by default (`Build Reach`), and workbenches need the camera in their range. Server admins can turn it off with the synced `Allow Building` setting, and build tools then can't be taken out in photo mode. The mouse, scroll and run keys go to the tool while it's out, and `Alt+Scroll` still changes the flying speed. It can turn off on its own after a game update ("Building in photo mode").
 - `Space` and `Ctrl` move the photo mode camera straight up and down, whichever way it faces.
 - The photo mode camera stops at walls, the ground and other solid things, and slides along them, instead of flying through them (`Collisions`, on by default).
 - The hotbar stays visible in photo mode, and its number keys work, so you can take out a hammer or anything else.

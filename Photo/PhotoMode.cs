@@ -171,6 +171,11 @@ internal static class PhotoMode
             return;
         }
 
+        if (Active)
+        {
+            PhotoBuilding.PutAwayBlockedTool(player);
+        }
+
         // The build menu takes the keys while it's open, such as typing in its search box or BetterHammer's H to
         // hide a piece.
         if (CameraController.Blocked() || Hud.IsPieceSelectionVisible())
