@@ -41,12 +41,12 @@ First and third person each keep their own setting, and both are saved in the co
 
 ## Photo Mode
 
-Press `J` to fly a free camera around your character (up to 100 m away) and line up a shot.
+Press `J` to fly a free camera around your character (up to 100 m away) and line up a shot. It stops at walls and the ground rather than flying through them.
 
 | Key            | Action                                                     |
 | -------------- | ---------------------------------------------------------- |
 | `W A S D`      | Move.                                                      |
-| `Space` / `Ctrl` | Move up / down.                                          |
+| `Space` / `Ctrl` | Move straight up / down.                                 |
 | `Shift`        | Move faster.                                               |
 | `Scroll`       | Zoom.                                                      |
 | `Alt+Scroll`   | Change the speed, which is kept for next time.             |
@@ -72,7 +72,7 @@ Take out a hammer, hoe, cultivator or [PaintBrush](https://thunderstore.io/c/val
 - You can still fly and use `Alt+Scroll` to change the speed. Roll, zoom, look at and follow are off while the tool is out.
 - `R` puts the tool away as usual, which takes you back to taking pictures.
 - While the build menu is open, its keys come first: photo mode's keys pause, so you can type in its search box.
-- Your reach is measured from the camera, 8 m by default (`Build Reach`, vanilla 5 m from your character).
+- Your reach is measured from the camera, 16 m by default (`Build Reach`, vanilla 5 m from your character).
 - Workbenches and other build stations need the camera in their range, not your character.
 - Works with BetterHammer, BetterHoe and PaintBrush, including their equip keys (`B`, `N` and `O`) and features.
 

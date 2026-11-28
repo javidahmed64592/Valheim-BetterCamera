@@ -35,7 +35,7 @@ internal static class PhotoBuilding
 
     public static void BindConfig(ConfigFile config)
     {
-        _reach = config.Bind("Photo Mode", "Build Reach", 8f,
+        _reach = config.Bind("Photo Mode", "Build Reach", 16f,
             new ConfigDescription("While using a hammer or other build tool in photo mode, how far from the camera you can " +
                 "build, in metres (vanilla reach from your character is 5).",
                 new AcceptableValueRange<float>(2f, 30f)));
