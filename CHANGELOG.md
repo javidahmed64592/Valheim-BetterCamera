@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
-- If a game update breaks part of the mod, only that part turns off and the rest keeps working: photo mode, the ship view, aiming melee and ranged attacks with your view, the body turning with your view, the look-down limit, the close clipping plane, the first-person ship indicator and Alt+scroll not zooming can each turn off while first person and the field of view still work. The log says which part is off, in one line. If the camera itself breaks, the whole mod turns off cleanly instead of throwing errors.
-- New `DisabledFeatures` setting under `[Debug]`, for testing: turns parts of the mod off by name.
-- In first person, what you say in chat shows at the top centre of the screen, a little bigger and in bold, instead of jumping between the left and right edges. It sits just below where a raid name or boss health bar shows, so it stays put when they appear. It can turn off on its own after a game update ("Own chat at top in first person").
-- Every keybind is now a key plus an optional modifier (`None`, `Shift`, `Ctrl` or `Alt`), both picked from a list in the config, so combos like Shift + B can be bound without typing them. Settings saved by an older version carry over.
-- With `debugmode` on, this mod's key combos no longer also do what their key does in debug mode, such as Ctrl+Z also toggling flying. A key on its own still does both.
+- **Chat in first person:** what you say shows at the top centre of the screen, a little bigger and in bold, instead of jumping between the left and right edges. It sits just below where a raid name or boss health bar shows, so it stays put when they appear.
+- **Key combos:** every keybind is now a key plus an optional `Modifier` (`None`, `Shift`, `Ctrl` or `Alt`), both picked from a list in the config, so combos like Shift + B can be bound. Settings from older versions carry over.
+- With `debugmode` on, the mod's key combos no longer also trigger the game's debug keys, such as Ctrl+Z toggling flying.
+- **Safer after game updates:** if an update breaks part of the mod (such as photo mode, the ship view or aiming with your view), only that part turns off and the log says which, in one line; first person and the field of view still work. If the camera itself breaks, the whole mod turns off cleanly instead of throwing errors.
+- **Debug setting:** the new `DisabledFeatures` setting under `[Debug]` turns parts of the mod off by name, for testing.
 - Updated Jotunn to 2.30.3.
 
 ## 0.5.4
