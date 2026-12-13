@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Photo mode key hint labels are sized to fit the widest one, so long labels in other languages or fonts are no longer cut off.
+
 ## 0.7.0
 
 - **Build in photo mode:** take out a hammer, hoe, cultivator or PaintBrush's brush to build, shape the ground, plant or paint from the free camera while your character stands still. Reach is measured from the camera (`Build Reach`, 16 m), and workbenches and nearby chests (with BetterHammer) need the camera in range. The mouse, scroll and run keys go to the tool, and `Alt+Scroll` still sets the flying speed. Server admins can turn it off with the synced `Allow Building` setting, which also keeps build tools out of hand in photo mode.

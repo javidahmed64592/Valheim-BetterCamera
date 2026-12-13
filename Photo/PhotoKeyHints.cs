@@ -199,7 +199,6 @@ internal static class PhotoKeyHints
         RectTransform container = new GameObject(ContainerName, typeof(RectTransform)).GetComponent<RectTransform>();
         container.SetParent(keyHints.transform, false);
         RectTransform stack = CreateStack(container);
-        string longestLabel = LongestLabel();
 
         foreach (Hint hint in Hints)
         {
@@ -212,8 +211,7 @@ internal static class PhotoKeyHints
                 Object.DestroyImmediate(item.transform.GetChild(i).gameObject);
             }
 
-            // Sized with the longest label first, so the column fits every label.
-            hint.LabelText = AddText(labelTemplate, item.transform, longestLabel);
+            hint.LabelText = AddText(labelTemplate, item.transform, "");
             hint.LabelText.alignment = TextAlignmentOptions.Right;
             hint.ShownLabel = null;
             hint.Row = item;
@@ -237,6 +235,13 @@ internal static class PhotoKeyHints
                     key.GetComponentInChildren<TextMeshProUGUI>().text = KeyText(hint.Keys[i]);
                 }
             }
+        }
+
+        // Sized with the widest label first, so the column fits every label.
+        string widest = WidestLabel(Hints[0].LabelText);
+        foreach (Hint hint in Hints)
+        {
+            hint.LabelText.text = widest;
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
@@ -268,19 +273,26 @@ internal static class PhotoKeyHints
         };
     }
 
-    private static string LongestLabel()
+    /// <summary>
+    /// The label that renders widest in this label's font: measured, not counted, as letters differ in width, so a
+    /// label with as many letters or fewer can still be wider.
+    /// </summary>
+    private static string WidestLabel(TextMeshProUGUI measure)
     {
-        string longest = "";
+        string widest = "";
+        float width = -1f;
         foreach (string token in AllLabels)
         {
             string text = Localization.instance.Localize(token);
-            if (text.Length > longest.Length)
+            float textWidth = measure.GetPreferredValues(text).x;
+            if (textWidth > width)
             {
-                longest = text;
+                width = textWidth;
+                widest = text;
             }
         }
 
-        return longest;
+        return widest;
     }
 
     private static RectTransform CreateStack(RectTransform parent)
