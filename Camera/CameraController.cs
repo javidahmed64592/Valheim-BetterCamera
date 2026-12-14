@@ -91,9 +91,10 @@ internal static class CameraController
     private static float _anchorChangedAt = -100f;
 
     /// <summary>
-    /// True while the third-person camera is over the left shoulder.
+    /// True while the third-person camera is over the left shoulder. Read from the setting each time, so a change saved
+    /// to the config file moves the camera too.
     /// </summary>
-    private static bool _leftShoulder;
+    private static bool LeftShoulder => _leftShoulderSaved.Value;
 
     private static float _shoulderChangedAt = -100f;
 
@@ -130,7 +131,8 @@ internal static class CameraController
         _leftShoulderSaved = config.Bind(views, "Left Shoulder", false,
             "Whether the third-person camera is over your left shoulder. The shoulder key changes it, and it's " +
             "remembered between games.");
-        _leftShoulder = _leftShoulderSaved.Value;
+        // Slides the camera across whether the key or a change to the config file moved it.
+        _leftShoulderSaved.SettingChanged += (_, _) => _shoulderChangedAt = Time.time;
 
         const string fov = "Field of View";
         _thirdPersonFov = config.Bind(fov, "Third Person", 65f,
@@ -329,10 +331,8 @@ internal static class CameraController
             return;
         }
 
-        _leftShoulder = !_leftShoulder;
-        _leftShoulderSaved.Value = _leftShoulder;
-        _shoulderChangedAt = Time.time;
-        string token = _leftShoulder ? "$bettercamera_view_left_shoulder" : "$bettercamera_view_right_shoulder";
+        _leftShoulderSaved.Value = !_leftShoulderSaved.Value;
+        string token = LeftShoulder ? "$bettercamera_view_left_shoulder" : "$bettercamera_view_right_shoulder";
         player.Message(MessageHud.MessageType.TopLeft,
             Localization.instance.Localize("$bettercamera_view", Localization.instance.Localize(token)));
     }
@@ -574,7 +574,7 @@ internal static class CameraController
         }
 
         float t = _transitionTime.Value <= 0f ? 1f : Mathf.SmoothStep(0f, 1f, (Time.time - _shoulderChangedAt) / _transitionTime.Value);
-        float left = _leftShoulder ? t : 1f - t;
+        float left = LeftShoulder ? t : 1f - t;
         if (left <= 0f)
         {
             return Vector3.zero;
