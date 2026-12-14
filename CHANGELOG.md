@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart, including `Left Shoulder`. On a server, synced settings reach every player. The log lists the settings that changed.
+
 ## 0.7.1
 
 - Photo mode key hint labels are sized to fit the widest one, so long labels in other languages or fonts are no longer cut off.
