@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The mod's safety net for game updates takes less time each frame. Nothing changes in play.
+
 ## 0.8.0
 
 - **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart, including `Left Shoulder`. On a server, synced settings reach every player. The log lists the settings that changed.
